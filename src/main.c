@@ -22,13 +22,15 @@ int main() {
     
     int selected = 0;
 
-   char status[256] = "q: quit | ↑↓: navigate | k: kill | s: stop | c: continue | m: sort RSS | p: sort PID | e: inspect";
-
+    
+    char status[256] = "Catch-Em. q: quit | up / down keys: nav | k: kill | s: stop | c: continue | m: sort RSS | p: sort PID | e: inspect";
+    
     
 
     init_ui();
 
     while (1) {
+       
         int count = get_processes(processes, MAX_PROCESSES);
         sort_processes(processes, count, sort_mode);
         if (count == 0) {
@@ -98,24 +100,59 @@ int main() {
                 snprintf(status, sizeof(status), "Failed to continue PID %d", pid);
             break;
 
+        // case 'e': {
+        //     int fds = count_fds(pid);
+
+        //     clear();
+        //     mvprintw(0, 0, "Inspecting PID %d", pid);
+        //     mvprintw(2, 0, "Name: %s", processes[selected].name);
+        //     mvprintw(3, 0, "State: %c", processes[selected].state);
+        //     mvprintw(4, 0, "VSZ: %ld", processes[selected].vsz);
+        //     mvprintw(5, 0, "RSS: %ld", processes[selected].rss);
+        //     mvprintw(6, 0, "Open FDs: %d", fds);
+
+        //     mvprintw(8, 0, "Press any key to return...");
+        //     refresh();
+        //     nodelay(stdscr, FALSE);
+        //     getch();
+        //     nodelay(stdscr, TRUE);
+        //     break;
+        // }
+
         case 'e': {
-            int fds = count_fds(pid);
+    int fds = count_fds(pid);
 
-            clear();
-            mvprintw(0, 0, "Inspecting PID %d", pid);
-            mvprintw(2, 0, "Name: %s", processes[selected].name);
-            mvprintw(3, 0, "State: %c", processes[selected].state);
-            mvprintw(4, 0, "VSZ: %ld", processes[selected].vsz);
-            mvprintw(5, 0, "RSS: %ld", processes[selected].rss);
-            mvprintw(6, 0, "Open FDs: %d", fds);
+    long read_bytes = 0, write_bytes = 0;
+    read_io_stats(pid, &read_bytes, &write_bytes);
 
-            mvprintw(8, 0, "Press any key to return...");
-            refresh();
-            nodelay(stdscr, FALSE);
-            getch();
-            nodelay(stdscr, TRUE);
-            break;
-        }
+    int sockets = count_sockets(pid);
+
+    clear();
+
+    mvprintw(0, 0, "Inspecting PID %d", pid);
+
+    mvprintw(2, 0, "Name: %s", processes[selected].name);
+    mvprintw(3, 0, "State: %c", processes[selected].state);
+    mvprintw(4, 0, "VSZ: %ld", processes[selected].vsz);
+    mvprintw(5, 0, "RSS: %ld", processes[selected].rss);
+
+    mvprintw(7, 0, "Open FDs: %d", fds);
+
+    mvprintw(9, 0, "I/O:");
+    mvprintw(10, 2, "Read Bytes : %ld", read_bytes);
+    mvprintw(11, 2, "Write Bytes: %ld", write_bytes);
+
+    mvprintw(13, 0, "Network:");
+    mvprintw(14, 2, "Open Sockets: %d", sockets);
+
+    mvprintw(16, 0, "Press any key to return...");
+    refresh();
+
+    nodelay(stdscr, FALSE);
+    getch();
+    nodelay(stdscr, TRUE);
+    break;
+}
 
         case 'q':
             end_ui();

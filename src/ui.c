@@ -27,6 +27,8 @@ void draw_processes(Process processes[], int count, int selected, const char* st
     clear();
 
     // header
+    
+    
     mvprintw(0, 0, "%-6s %-20s %-5s %-10s %-10s",
         "PID", "NAME", "STATE", "VSZ", "RSS");
 

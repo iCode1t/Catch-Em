@@ -149,6 +149,58 @@ int count_fds(int pid) {
     return count;
 }
 
+int read_io_stats(int pid, long *read_bytes, long *write_bytes) {
+    char path[256];
+    int written = snprintf(path, sizeof(path), "/proc/%d/io", pid);
+    if (written < 0 || written >= sizeof(path)) return -1;
+
+    FILE *fp = fopen(path, "r");
+    if (!fp) return -1;
+
+    char line[256];
+    *read_bytes = 0;
+    *write_bytes = 0;
+
+    while (fgets(line, sizeof(line), fp)) {
+        if (sscanf(line, "read_bytes: %ld", read_bytes) == 1) continue;
+        if (sscanf(line, "write_bytes: %ld", write_bytes) == 1) continue;
+    }
+
+    fclose(fp);
+    return 0;
+}
+
+int count_sockets(int pid) {
+    char path[256];
+    int written = snprintf(path, sizeof(path), "/proc/%d/fd", pid);
+    if (written < 0 || written >= sizeof(path)) return -1;
+
+    DIR *dir = opendir(path);
+    if (!dir) return -1;
+
+    int count = 0;
+    struct dirent *entry;
+    char linkpath[512];
+    char target[512];
+
+    while ((entry = readdir(dir)) != NULL) {
+        if (entry->d_name[0] == '.') continue;
+
+        snprintf(linkpath, sizeof(linkpath), "%s/%s", path, entry->d_name);
+
+        ssize_t len = readlink(linkpath, target, sizeof(target) - 1);
+        if (len != -1) {
+            target[len] = '\0';
+            if (strncmp(target, "socket:", 7) == 0) {
+                count++;
+            }
+        }
+    }
+
+    closedir(dir);
+    return count;
+}
+
 void sort_processes(Process processes[], int count, int mode) {
     if (mode == 0)
         qsort(processes, count, sizeof(Process), compare_pid);
