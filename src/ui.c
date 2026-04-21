@@ -14,8 +14,8 @@ void init_ui() {
 
         init_pair(1, COLOR_GREEN, -1);   // running
         init_pair(2, COLOR_YELLOW, -1);  // sleeping
-        init_pair(3, COLOR_RED, -1);     // zombie / stopped
-        init_pair(4, COLOR_CYAN, -1);    // header
+        init_pair(3, COLOR_RED, -1);     //  / stopp
+        init_pair(4, COLOR_CYAN, -1);    // head
     }
 }
 
@@ -26,7 +26,7 @@ void end_ui() {
 void draw_processes(Process processes[], int count, int selected, const char* status) {
     clear();
 
-    // Header
+    // header
     mvprintw(0, 0, "%-6s %-20s %-5s %-10s %-10s",
         "PID", "NAME", "STATE", "VSZ", "RSS");
 
@@ -41,7 +41,7 @@ void draw_processes(Process processes[], int count, int selected, const char* st
         }
     }
 
-    // Process list
+    // for proces list
     for (int i = 0; i < count && i < LINES - 2; i++) {
         short color = get_color(processes[i].state);
 
@@ -59,7 +59,7 @@ void draw_processes(Process processes[], int count, int selected, const char* st
         if (color) attroff(COLOR_PAIR(color));
     }
 
-    // Status bar (last line)
+    // status bar on last line
     attron(A_REVERSE);
     mvprintw(LINES - 1, 0, "%-80s", status ? status : "");
     attroff(A_REVERSE);

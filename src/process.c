@@ -73,24 +73,20 @@ int get_processes(Process processes[], int max) {
         char state;
         long vsz, rss;
 
-        // We skip fields carefully:
-        // pid (1) comm (2) state (3)
-        // ... skip until field 23 (vsz) and 24 (rss)
 
         char* ptr = buffer;
 
-        // Skip pid
+        
         strtok(ptr, " ");
 
-        // Skip comm (can contain spaces, wrapped in parentheses)
+        // Skip comm  i still dey touch am
         strtok(NULL, ")");
 
-        // Move past ") "
         ptr = strtok(NULL, " ");
 
         state = ptr[0];
 
-        // Skip fields up to 23
+    
         for (int i = 0; i < 20; i++) {
             ptr = strtok(NULL, " ");
             if (!ptr) break;
@@ -103,11 +99,11 @@ int get_processes(Process processes[], int max) {
         if (!ptr) continue;
         rss = atol(ptr);
 
-        // Convert RSS pages → KB
+       
         long page_size = sysconf(_SC_PAGESIZE) / 1024;
         rss *= page_size;
 
-        // Store
+    
         processes[count].pid = pid;
         processes[count].state = state;
         processes[count].vsz = vsz;
