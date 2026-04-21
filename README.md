@@ -2,33 +2,44 @@
 
 Catch-Em is a lightweight, interactive process monitor and management tool for Linux, written in C using ncurses.
 
-It is designed to go beyond passive monitoring by allowing users to actively manage and inspect processes in real time.
+My goal is to design a tool that can go beyond passive monitoring. Unlike some traditional tool that does just that, Catch-em is plan and being design for active process management and inspection.
 
 ---
 
-##  Features
+## Some Key Features
 
 - Real-time process listing (PID, Name, State, VSZ, RSS)
 - Interactive TUI using ncurses
+- Auto refresh every second
 - Keyboard navigation (↑ ↓)
-- Process control:
-  - `k` → Kill (SIGTERM)
+
+
+  ***The controls:***
+  - `k` → Kill (used SIGTERM)
   - `s` → Stop (SIGSTOP)
   - `c` → Continue (SIGCONT)
-- Sorting:
+
+ ***Sorting:***
   - `m` → Sort by memory (RSS)
   - `p` → Sort by PID
-- Inspect mode (`e`):
-  - View process details
-  - Open file descriptor count
-- Status bar with real-time feedback
-- Color-coded process states
+
+ ***Inspect mode (`e`):***
+
+   *process details*
+
+  *Open file descriptor count*
+
+  *Status bar with real-time feedback*
+
+  *Color-coded process states*
 
 ---
 
-## Demo and Screenshots
+## Screenshots
+![Screenshot of Catch em](./assets/Screenshot%202026-04-21%20151719.png)
 
-***Working on em***
+
+NOTE: testings and building done on wsl (Ubuntu). Adjust your installations accordingly.
 
 ---
 
